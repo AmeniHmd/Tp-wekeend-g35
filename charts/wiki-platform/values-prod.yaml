@@ -1,6 +1,6 @@
-replicaCount: 1
+replicaCount: 2
 
-ha: false
+ha: true
 
 ingress:
   host: wiki.tp.local
