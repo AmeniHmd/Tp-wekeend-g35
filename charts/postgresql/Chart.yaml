@@ -1,0 +1,6 @@
+apiVersion: v2
+name: postgresql
+description: Un chart réutilisable postgresql
+type: application
+version: 0.1.0
+appVersion: "16-alpine"
