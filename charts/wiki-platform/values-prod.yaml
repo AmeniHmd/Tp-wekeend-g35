@@ -33,3 +33,6 @@ backup:
   enabled: true
   schedule: "0 2 * * *"
   retentionDays: 7
+
+networkPolicy:
+  enabled: true
