@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: wiki
+  namespace: argocd
+
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+
+  generators:
+    - list:
+        elements:
+          - env: staging
+          - env: prod
+
+  template:
+    metadata:
+      name: 'wiki-{{ .env }}'
+
+    spec:
+      project: wiki
+
+      source:
+        repoURL: https://github.com/AmeniHmd/Tp-wekeend-g35.git
+        targetRevision: HEAD
+        path: charts/wiki-platform
+        helm:
+          valueFiles:
+            - 'values-{{ .env }}.yaml'
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'wiki-{{ .env }}'
+
+  templatePatch: |
+    spec:
+      syncPolicy:
+        {{- if eq .env "staging" }}
+        automated:
+          prune: true
+          selfHeal: true
+        {{- else }}
+        automated: null
+        {{- end }}

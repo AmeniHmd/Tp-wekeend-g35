@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: wiki
+  namespace: argocd
+
+spec:
+  description: Projet Wiki interne
+
+  sourceRepos:
+    - https://github.com/AmeniHmd/Tp-wekeend-g35.git
+
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: wiki-staging
+
+    - server: https://kubernetes.default.svc
+      namespace: wiki-prod
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+
+    - group: ""
+      kind: LimitRange
+
+  orphanedResources:
+    warn: true
