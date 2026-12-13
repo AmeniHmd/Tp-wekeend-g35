@@ -1,0 +1,80 @@
+{{- if .Values.backup.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "wiki-platform.fullname" . }}-backup
+  labels:
+    {{- include "wiki-platform.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  timeZone: "Europe/Paris"
+  concurrencyPolicy: Forbid
+
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            db-access: "true"
+
+        spec:
+          restartPolicy: OnFailure
+
+          containers:
+            - name: backup
+              image: postgres:16-alpine
+
+              envFrom:
+                - configMapRef:
+                    name: {{ include "wiki-platform.fullname" . }}-config
+
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      {{- if .Values.postgresql.enabled }}
+                      name: {{ .Values.postgresql.auth.existingSecret | quote }}
+                      key: {{ .Values.postgresql.auth.secretKey | quote }}
+                      {{- else }}
+                      name: {{ .Values.externalDatabase.existingSecret | quote }}
+                      key: {{ .Values.externalDatabase.secretKey | quote }}
+                      {{- end }}
+
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+
+                  FILE="/backups/wiki-$(date +%Y%m%d-%H%M%S).dump"
+                  trap 'rm -f "$FILE.tmp"' EXIT
+
+                  echo "Debut de la sauvegarde"
+
+                  pg_dump -h "$DB_HOST" \
+                          -p "$DB_PORT" \
+                          -U "$DB_USER" \
+                          -d "$DB_NAME" \
+                          -Fc -f "$FILE.tmp"
+
+                  mv "$FILE.tmp" "$FILE"
+
+                  echo "Sauvegarde terminee : $FILE"
+
+                  find /backups -type f -name "wiki-*.dump" \
+                    -mtime +{{ .Values.backup.retentionDays }} -delete
+
+                  echo "Nettoyage des anciennes sauvegardes termine"
+
+              volumeMounts:
+                - name: backup
+                  mountPath: /backups
+
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: {{ include "wiki-platform.fullname" . }}
+{{- end }}

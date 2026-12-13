@@ -1,0 +1,31 @@
+replicaCount: 2
+
+ha: true
+
+ingress:
+  host: wiki.tp.local
+
+resources:
+  requests:
+    cpu: 400m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+postgresql:
+  persistence:
+    size: 3Gi
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  retentionDays: 7

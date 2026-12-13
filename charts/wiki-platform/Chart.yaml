@@ -1,0 +1,15 @@
+apiVersion: v2
+name: wiki-platform
+description: Un chart Helm pour Wiki en se basant sur PostgreSQL
+
+type: application
+
+version: 0.1.0
+
+appVersion: "2.5"
+
+dependencies:
+  - name: postgresql
+    version: 0.1.0
+    repository: file://../postgresql
+    condition: postgresql.enabled

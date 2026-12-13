@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "wiki-platform.fullname" . }}-test
+  labels:
+    {{- include "wiki-platform.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: test
+          image: curlimages/curl:8.12.1
+          command:
+            - sh
+            - -c
+            - |
+              curl --fail --max-time 5 http://{{ include "wiki-platform.fullname" . }}:{{ .Values.service.port }}/healthz

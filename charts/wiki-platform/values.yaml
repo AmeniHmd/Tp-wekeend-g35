@@ -1,0 +1,91 @@
+# This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+replicaCount: 1
+
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  repository: ghcr.io/requarks/wiki
+  # This sets the pull policy for images.
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "2.5"
+
+ha: false
+
+# Configuration du sous-chart PostgreSQL
+postgresql:
+  enabled: true
+  auth:
+    username: wiki
+    database: wiki
+    existingSecret: wiki-db
+    secretKey: password
+  persistence:
+    size: 1Gi
+    storageClass: ""
+
+# Configuration d'une base PostgreSQL externe
+externalDatabase:
+  host: ""
+  port: 5432
+  username: wiki
+  database: wiki
+  existingSecret: ""
+  secretKey: password
+
+
+# This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
+service:
+  # This sets the service type more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
+  type: ClusterIP
+  # This sets the ports more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
+  port: 3000
+
+# This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+ingress:
+  enabled: true
+  className: "nginx"
+  host: wiki-staging.tp.local
+  path: /
+  pathType: Prefix
+
+resources: 
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 200m
+    memory: 256Mi
+
+# This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 60
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+
+# Configuration des sauvegardes
+backup:
+  enabled: false
+  schedule: "0 2 * * *"
+  retentionDays: 7
+  persistence:
+    size: 2Gi
+    storageClass: ""
+
+# Isolation reseau PostgreSQL
+networkPolicy:
+  enabled: false
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
