@@ -11,3 +11,6 @@ postgresql:
 
 backup:
   enabled: false
+
+networkPolicy:
+  enabled: true
